@@ -102,3 +102,13 @@ begin
     alter publication supabase_realtime add table public.dfc_members;
   end if;
 end $$;
+
+
+-- Explicit SQL privileges are required in addition to RLS policies.
+-- These grants fix "permission denied for table dfc_members" for signed-in users.
+grant usage on schema public to authenticated;
+grant select on public.dfc_staff_profiles to authenticated;
+grant select, insert, delete on public.dfc_members to authenticated;
+
+-- Anonymous visitors do not get database-table access. Their guest access is
+-- limited to the public Realtime voice/video/chat room in the website.
